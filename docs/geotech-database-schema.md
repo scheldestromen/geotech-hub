@@ -18,15 +18,15 @@ gi · ground investigation
         └── □ cpt_sensors (view)
 
 egm · engineering-geological model
-├── ■ cpt_soil_classification
-│   ├── ■ cpt_soil_classification_layer
-│   └── ■ cpt_soil_classification_adoption
-└── ■ cpt_groundwater_level
-    └── ■ cpt_groundwater_level_adoption
+├── ■ cpt_groundwater_level
+│   └── ■ cpt_groundwater_level_adoption
+└── ■ cpt_soil_classification
+    ├── ■ cpt_soil_classification_adoption
+    └── ■ cpt_soil_classification_layer
 
 lookup tables
-    egm   soil_name · cpt_soil_classification_method
-          cpt_groundwater_level_method
+    egm   cpt_groundwater_level_method
+          cpt_soil_classification_method · soil_name
 
 ■ table   □ view   indented = child
 ```
@@ -79,57 +79,57 @@ gi · ground investigation
 
 egm · engineering-geological model
 │
-├── ■ cpt_soil_classification
-│   │     PK      cpt_soil_classification_id
+├── ■ cpt_groundwater_level
+│   │     PK      cpt_groundwater_level_id
 │   │     FK      cpt_id → gi.cpt
-│   │     FK ▾    method → cpt_soil_classification_method
-│   │     FK      based_on_id → cpt_soil_classification
+│   │     FK ▾    method → cpt_groundwater_level_method
+│   │     FK      based_on_id → cpt_groundwater_level
 │   │             tool · tool_version · responsible · operator
 │   │             interpreted_at · method_record · note
+│   │             groundwater_level
 │   │
-│   ├── ■ cpt_soil_classification_layer
-│   │         PK FK   cpt_soil_classification_id
-│   │                 → cpt_soil_classification
-│   │         PK      top_elevation
-│   │         FK ▾    soil_name → soil_name
-│   │                 bottom_elevation
-│   │
-│   └── ■ cpt_soil_classification_adoption
-│             PK FK   cpt_soil_classification_id
-│                     → cpt_soil_classification
+│   └── ■ cpt_groundwater_level_adoption
+│             PK FK   cpt_groundwater_level_id → cpt_groundwater_level
 │             PK      adopted_at
 │                     adopted_by · note
 │
-└── ■ cpt_groundwater_level
-    │     PK      cpt_groundwater_level_id
+└── ■ cpt_soil_classification
+    │     PK      cpt_soil_classification_id
     │     FK      cpt_id → gi.cpt
-    │     FK ▾    method → cpt_groundwater_level_method
-    │     FK      based_on_id → cpt_groundwater_level
+    │     FK ▾    method → cpt_soil_classification_method
+    │     FK      based_on_id → cpt_soil_classification
     │             tool · tool_version · responsible · operator
     │             interpreted_at · method_record · note
-    │             groundwater_level
     │
-    └── ■ cpt_groundwater_level_adoption
-              PK FK   cpt_groundwater_level_id → cpt_groundwater_level
-              PK      adopted_at
-                      adopted_by · note
+    ├── ■ cpt_soil_classification_adoption
+    │         PK FK   cpt_soil_classification_id
+    │                 → cpt_soil_classification
+    │         PK      adopted_at
+    │                 adopted_by · note
+    │
+    └── ■ cpt_soil_classification_layer
+              PK FK   cpt_soil_classification_id
+                      → cpt_soil_classification
+              PK      top_elevation
+              FK ▾    soil_name → soil_name
+                      bottom_elevation
 
 egm · lookup tables
 │
-├── ■ soil_name
-│         PK      soil_name
+├── ■ cpt_groundwater_level_method
+│         PK      method
 │                 label
-│         rows    grind · zand · silt · klei · veen · … (14)
+│         rows    cptu_hydrostatic_fit · manual
 │
 ├── ■ cpt_soil_classification_method
 │         PK      method
 │                 label
 │         rows    robertson · machineLearning · manual
 │
-└── ■ cpt_groundwater_level_method
-          PK      method
+└── ■ soil_name
+          PK      soil_name
                   label
-          rows    cptu_hydrostatic_fit · manual
+          rows    grind · zand · silt · klei · veen · … (14)
 
 ■        a table; its columns are listed under its name
 □        a view: a saved query with no rows of its own

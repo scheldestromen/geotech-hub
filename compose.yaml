@@ -16,14 +16,33 @@ services:
       - 127.0.0.1:${POSTGRES_PORT:-5432}:5432
     volumes:
       - postgis-data:/var/lib/postgresql
-      # Runs once, on an empty data volume, after the image's own PostGIS setup.
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/20_schema.sql:ro
     networks:
-      - kernels
+      - database
     healthcheck:
       test: [CMD-SHELL, pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"]
       interval: 5s
       retries: 10
+
+  # Applies the migrations in db/migrations/ that the database lacks, then exits.
+  # Its pg_dump must be at least as new as the server's Postgres: see db/dump_schema.sh.
+  dbmate:
+    image: ghcr.io/amacneil/dbmate:2.39.0
+    command: up
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgis:5432/${POSTGRES_DB}?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /db/migrations
+      # db/schema.sql comes from the migrations alone (just schema), not from this database.
+      DBMATE_NO_DUMP_SCHEMA: "true"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./db:/db
+    networks:
+      - database
+    depends_on:
+      postgis:
+        condition: service_healthy
 
   marimohub:
     build: ops/marimohub
@@ -42,7 +61,7 @@ services:
       MARIMOHUB_COMPUTE_DOCKER_HOST: localhost
       MARIMOHUB_COMPUTE_DOCKER_BIND_HOST: 127.0.0.1
       # Kernels join the network PostGIS is on and reach it as postgis:5432.
-      MARIMOHUB_COMPUTE_DOCKER_NETWORK: geotech-hub-kernels
+      MARIMOHUB_COMPUTE_DOCKER_NETWORK: geotech-hub-database
       MARIMOHUB_COMPUTE_DOCKER_OWNER_TAG: geotech-hub
       MARIMOHUB_SANDBOX_EXPOSURE: proxy
       MARIMOHUB_SANDBOX_PROXY_ACK_UNTRUSTED: "true"
@@ -50,13 +69,14 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - marimohub-data:/var/lib/marimohub
+    # Also makes `just up` fail loudly when a migration fails.
     depends_on:
-      postgis:
-        condition: service_healthy
+      dbmate:
+        condition: service_completed_successfully
 
 networks:
-  kernels:
-    name: geotech-hub-kernels
+  database:
+    name: geotech-hub-database
 
 volumes:
   postgis-data:
