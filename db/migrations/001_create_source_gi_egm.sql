@@ -4,13 +4,13 @@ CREATE SCHEMA gi;
 CREATE SCHEMA egm;
 
 -- The diagram in docs/ takes each section's label from these, up to the first comma.
-COMMENT ON SCHEMA source IS 'the documents the geotech database was built from, byte for byte';
+COMMENT ON SCHEMA source IS 'delivered files, byte for byte';
 COMMENT ON SCHEMA gi IS 'ground investigation';
-COMMENT ON SCHEMA egm IS 'engineering-geological model';
+COMMENT ON SCHEMA egm IS 'engineering geological model';
 
 
 -- ===========================================================================
--- source: the documents the geotech database was built from, byte for byte
+-- source: delivered files, byte for byte
 -- ===========================================================================
 
 -- Never delete a row: method_record refers to files by sha256, without a foreign key.

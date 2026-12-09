@@ -31,7 +31,7 @@ CREATE SCHEMA egm;
 -- Name: SCHEMA egm; Type: COMMENT; Schema: -; Owner: -
 --
 
-COMMENT ON SCHEMA egm IS 'engineering-geological model';
+COMMENT ON SCHEMA egm IS 'engineering geological model';
 
 
 --
@@ -59,7 +59,7 @@ CREATE SCHEMA source;
 -- Name: SCHEMA source; Type: COMMENT; Schema: -; Owner: -
 --
 
-COMMENT ON SCHEMA source IS 'the documents the geotech database was built from, byte for byte';
+COMMENT ON SCHEMA source IS 'delivered files, byte for byte';
 
 
 SET default_tablespace = '';

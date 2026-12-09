@@ -7,7 +7,7 @@ Each table sits under the table it depends on. The shorthand has only the tables
 ## Shorthand
 
 ```
-source · the documents the geotech database was built from
+source · delivered files
 └── ■ file
 
 gi · ground investigation
@@ -17,7 +17,7 @@ gi · ground investigation
         ├── ■ cpt_measurement
         └── □ cpt_sensors (view)
 
-egm · engineering-geological model
+egm · engineering geological model
 ├── ■ cpt_groundwater_level
 │   └── ■ cpt_groundwater_level_adoption
 └── ■ cpt_soil_classification
@@ -34,7 +34,7 @@ lookup tables
 ## Verbose
 
 ```
-source · the documents the geotech database was built from
+source · delivered files
 │
 └── ■ file
           PK      sha256
@@ -77,7 +77,7 @@ gi · ground investigation
                   from    cpt_measurement · cpt
                           cpt_id · location_id · sensors
 
-egm · engineering-geological model
+egm · engineering geological model
 │
 ├── ■ cpt_groundwater_level
 │   │     PK      cpt_groundwater_level_id
