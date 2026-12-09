@@ -604,14 +604,30 @@ GITHUB_MARK = (
 )
 
 
-def render_html(title: str, sections: list[Section], generated_by: str, repo_url: str | None = None) -> str:
+FILE_ICON = (
+    '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" '
+    'stroke-width="1.2" stroke-linejoin="round" d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3 M5.5 8h5 M5.5 10.5h5 M5.5 13h3"/></svg>'
+)
+
+
+def render_html(
+    title: str, sections: list[Section], generated_by: str,
+    repo_url: str | None = None, schema_url: str | None = None, schema_name: str = "schema.sql",
+) -> str:
     repo_link = ""
+    if schema_url:
+        repo_link += (
+            f'<a class="repo" href="{esc(schema_url)}" aria-label="{esc(schema_name)}, the DDL this diagram is drawn from">'
+            f'{FILE_ICON}<span>{esc(schema_name)}</span></a>'
+        )
     if repo_url:
         repo_name = repo_url.rstrip("/").rsplit("/", 1)[-1]
-        repo_link = (
+        repo_link += (
             f'<a class="repo" href="{esc(repo_url)}" aria-label="{esc(repo_name)} on GitHub">'
             f'{GITHUB_MARK}<span>{esc(repo_name)}</span></a>'
         )
+    if repo_link:
+        repo_link = f'<div class="links">{repo_link}</div>'
     longest = max(depth * INDENT + 10 + len(node.table.short_name) * MONO_11
                   for s in sections for node, depth in iter_nodes(s.roots))
     grain_x = int(-(-(longest + 24) // 4) * 4)
@@ -644,6 +660,7 @@ def render_html(title: str, sections: list[Section], generated_by: str, repo_url
     body {{ font-family: var(--sans); background: var(--paper); color: var(--ink); padding: 3rem 16px; }}
     .frame {{ max-width: 760px; margin: 0 auto; }}
     .top {{ display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 1.25rem; }}
+    .links {{ display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }}
     .repo {{ display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.7rem;
       color: var(--muted); text-decoration: none; border: 1px solid var(--rule-solid); border-radius: 4px;
       padding: 5px 9px; }}
@@ -789,6 +806,9 @@ def main() -> None:
     parser.add_argument("--repo-url", help="GitHub link in the HTML; defaults to the git remote origin")
     args = parser.parse_args()
     repo_url = args.repo_url or github_url(args.schema_sql.resolve().parent)
+    schema_url = None
+    if repo_url and args.schema_sql.resolve().is_relative_to(REPO):
+        schema_url = f"{repo_url}/blob/main/{args.schema_sql.resolve().relative_to(REPO).as_posix()}"
 
     database = read_database(args.schema_sql.read_text(encoding="utf-8"))
     grains = tomllib.loads(args.grains.read_text(encoding="utf-8")) if args.grains else None
@@ -804,7 +824,7 @@ def main() -> None:
     html_path = args.html_out / f"{file_stem}.html"
     html_shown = Path(os.path.relpath(html_path, args.out)).as_posix()
     markdown = render_markdown(title, schema_shown, script_shown, html_shown, shorthand, verbose)
-    for path, text in [(markdown_path, markdown), (html_path, render_html(title, sections, generated_by, repo_url))]:
+    for path, text in [(markdown_path, markdown), (html_path, render_html(title, sections, generated_by, repo_url, schema_url, args.schema_sql.name))]:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text.encode("utf-8"))
         print(f"wrote {path}")
