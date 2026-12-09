@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Generated from db/schema.sql by docs/scripts/bedrock_schema_diagram.py. Edit those, not this file. -->
+  <title>geotech-hub database schema</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      color-scheme: light dark;
+      --paper: #fcfefb;
+      --ink: #1c211b;
+      --muted: #5d635d;
+      --soft: #6b706a;
+      --rule-solid: #c9ccc9;
+      --link: #35717b;
+      --hairline: rgba(28,33,27,0.10);
+      --sans: 'IBM Plex Sans', system-ui, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --title: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+      --row: 18px; --indent: 16px; --grain-x: 288px; --key-width: 52px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #121211;
+        --ink: #edeeed;
+        --muted: #b1b5b0;
+        --soft: #828881;
+        --rule-solid: #464946;
+        --link: #89c1ca;
+        --hairline: rgba(237,238,237,0.10);
+      }
+    }
+    body { font-family: var(--sans); background: var(--paper); color: var(--ink); padding: 3rem 16px; }
+    .frame { max-width: 760px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 1.25rem; }
+    .repo { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.7rem;
+      color: var(--muted); text-decoration: none; border: 1px solid var(--rule-solid); border-radius: 4px;
+      padding: 5px 9px; }
+    .repo:hover { color: var(--ink); border-color: var(--ink); }
+    .repo:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+    h1 { font-family: var(--title); font-size: 1.75rem; font-weight: 400; letter-spacing: -0.01em;
+      line-height: 1.15; }
+    .controls { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+    .controls button { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); background: var(--paper); border: 1px solid var(--rule-solid); border-radius: 4px;
+      padding: 6px 10px; cursor: pointer; }
+    .controls button:hover { color: var(--ink); border-color: var(--ink); }
+    .diagram { overflow-x: auto; overflow-y: hidden; padding: 0 0 4px 4px; }
+    ul { list-style: none; }
+    .tree { min-width: max-content; }
+    .tree > li + li { margin-top: var(--row); }
+
+    /* A row: marker on the tree line, the name, and "one per" in one aligned column. */
+    .row { position: relative; display: block; height: var(--row); line-height: var(--row);
+      padding-left: 10px; font-family: var(--mono); font-size: 11px; white-space: nowrap;
+      min-width: calc(var(--grain-x) - var(--d) * var(--indent) + 200px); }
+    summary.row { list-style: none; cursor: pointer; }
+    summary.row::-webkit-details-marker { display: none; }
+    summary.row:hover .name { text-decoration: underline; text-decoration-color: var(--rule-solid); text-underline-offset: 3px; }
+    summary.row:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; border-radius: 2px; }
+    .name { font-weight: 500; }
+    .grain { position: absolute; left: calc(var(--grain-x) - var(--d) * var(--indent)); color: var(--muted); font-size: 10px; }
+    .toggle::after { content: "+"; margin-left: 6px; color: var(--soft); font-size: 10px; }
+    details[open] > summary .toggle::after { content: "−"; }
+    .heading { padding-left: 0; font-family: var(--sans); font-size: 12px; font-weight: 600; margin-left: -4px; }
+    .heading .names { font-family: var(--mono); font-weight: 400; font-size: 10px; color: var(--ink); margin-left: 12px; }
+    details.lookups[open] > summary .names { display: none; }
+    details.lookups > summary { list-style: none; cursor: pointer; }
+    details.lookups > summary::-webkit-details-marker { display: none; }
+
+    .marker { position: absolute; left: -3.5px; top: calc(var(--row) / 2 - 3.5px); width: 7px; height: 7px; }
+    .marker.table { background: var(--ink); }
+    .marker.view { background: var(--paper); border: 1px solid var(--muted); }
+
+    /* Columns open under the row, keys in their own column. */
+    .columns { position: relative; display: grid; grid-template-columns: var(--key-width) max-content;
+      padding: 0 0 4px calc(var(--indent)); font-family: var(--mono); font-size: 10px; line-height: var(--row); }
+    .columns .key { color: var(--muted); font-size: 9px; font-weight: 500; }
+    .columns .text { white-space: pre; }
+    .target { color: var(--muted); }
+    .other-schema { color: var(--link); }
+
+    /* Tree lines: each child gets an elbow from its parent's trunk; the trunk runs on past
+       every child but the last, and through the parent's own open columns. */
+    .children { padding-left: var(--indent); }
+    .children > li { position: relative; }
+    .children > li::before { content: ""; position: absolute; left: calc(-1 * var(--indent)); top: 0;
+      width: calc(var(--indent) - 4px); height: calc(var(--row) / 2);
+      border-left: 1px solid var(--muted); border-bottom: 1px solid var(--muted); }
+    .children > li:last-child::before { border-bottom-left-radius: 6px; }
+    .children > li:not(:last-child)::after { content: ""; position: absolute; left: calc(-1 * var(--indent));
+      top: 0; bottom: 0; border-left: 1px solid var(--muted); }
+    .has-children > .row::after, .has-children > details > summary.row::after { content: ""; position: absolute;
+      left: 0; top: calc(var(--row) / 2 + 4px); bottom: 0; border-left: 1px solid var(--muted); }
+    .has-children.section > .row::after, .has-children.section > details > summary.row::after { left: 4px; top: var(--row); }
+    .has-children > details > .columns::before { content: ""; position: absolute;
+      left: 0; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
+    .section > .children, .section > details > .children { padding-left: calc(var(--indent) + 4px); }
+    .section > .children > li::before, .section > details > .children > li::before,
+    .section > .children > li::after, .section > details > .children > li::after { left: calc(4px - var(--indent)); }
+    .section > .children > li::before, .section > details > .children > li::before { width: calc(var(--indent) - 8px); }
+
+    .legend { border-top: 1px solid var(--hairline); margin-top: 24px; padding-top: 12px; font-size: 0.72rem; }
+    .legend .line { display: flex; gap: 24px; flex-wrap: wrap; font-family: var(--mono); font-size: 10px;
+      color: var(--muted); margin-bottom: 10px; align-items: center; }
+    .legend .line span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend .swatch { display: inline-block; width: 7px; height: 7px; }
+    .legend .keys { display: grid; grid-template-columns: 72px 1fr; row-gap: 2px; }
+    .legend .keys .k { font-family: var(--mono); font-size: 9px; font-weight: 500; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="top"><h1>geotech-hub database schema</h1><a class="repo" href="https://github.com/scheldestromen/geotech-hub" aria-label="geotech-hub on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>geotech-hub</span></a></div>
+    <div class="controls">
+      <button type="button" data-open="true">Expand all</button>
+      <button type="button" data-open="false">Collapse all</button>
+    </div>
+    <div class="diagram" role="figure" aria-label="geotech-hub database schema: the schemas source, gi, egm as indented trees of tables; open a table to see its columns">
+      <ul class="tree">
+<li class="node section has-children" style="--d:0"><div class="row heading"><span class="label">source · the documents the geotech database was built from</span></div><ul class="children"><li class="node" style="--d:1"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">file</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">sha256</span></span><span class="key"></span><span class="text"><span class="col">content · media_type · format · name · stored_at</span></span></div></details></li></ul></li>
+<li class="node section has-children" style="--d:0"><div class="row heading"><span class="label">gi · ground investigation</span></div><ul class="children"><li class="node" style="--d:1"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">dike_chainage</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">dike_chainage_id</span></span><span class="key"></span><span class="text"><span class="col">reference_line_id · dijkpaal · distance_to_ref</span></span></div></details></li><li class="node has-children" style="--d:1"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">location</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">location_id</span></span><span class="key">UQ</span><span class="text"><span class="col">bro_id</span></span><span class="key">FK</span><span class="text"><span class="col">source_sha256 </span><span class="other-schema">→ source.file</span></span><span class="key">FK</span><span class="text"><span class="col">dike_chainage_id </span><span class="target">→ dike_chainage</span></span><span class="key"></span><span class="text"><span class="col">object_id_accountable_party · x · y · z</span></span><span class="key"></span><span class="text"><span class="col">final_depth · lon · lat</span></span></div></details><ul class="children"><li class="node has-children" style="--d:2"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">cpt_id</span></span><span class="key">FK UQ</span><span class="text"><span class="col">location_id </span><span class="target">→ location</span></span><span class="key"></span><span class="text"><span class="col">predrilled_depth</span></span></div></details><ul class="children"><li class="node" style="--d:3"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt_measurement</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK FK</span><span class="text"><span class="col">cpt_id </span><span class="target">→ cpt</span></span><span class="key">PK</span><span class="text"><span class="col">elevation</span></span><span class="key"></span><span class="text"><span class="col">penetration_length · elapsed_time</span></span><span class="key"></span><span class="text"><span class="col">inclination_resultant · inclination_x</span></span><span class="key"></span><span class="text"><span class="col">inclination_y · inclination_ew</span></span><span class="key"></span><span class="text"><span class="col">inclination_ns · cone_resistance</span></span><span class="key"></span><span class="text"><span class="col">local_friction · pore_pressure_u1</span></span><span class="key"></span><span class="text"><span class="col">pore_pressure_u2 · magnetic_field_strength_x</span></span><span class="key"></span><span class="text"><span class="col">magnetic_field_strength_y</span></span><span class="key"></span><span class="text"><span class="col">magnetic_field_strength_z · friction_ratio</span></span><span class="key"></span><span class="text"><span class="col">pore_ratio · corrected_cone_resistance</span></span><span class="key"></span><span class="text"><span class="col">net_cone_resistance</span></span></div></details></li><li class="node" style="--d:3"><details class="table"><summary class="row"><span class="marker view"></span><span class="name">cpt_sensors (view)</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">from</span><span class="text"><span class="col">cpt_measurement · cpt</span></span><span class="key"></span><span class="text"><span class="col">cpt_id · location_id · sensors</span></span></div></details></li></ul></li></ul></li></ul></li>
+<li class="node section has-children" style="--d:0"><div class="row heading"><span class="label">egm · engineering-geological model</span></div><ul class="children"><li class="node has-children" style="--d:1"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt_soil_classification</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">cpt_soil_classification_id</span></span><span class="key">FK</span><span class="text"><span class="col">cpt_id </span><span class="other-schema">→ gi.cpt</span></span><span class="key">FK ▾</span><span class="text"><span class="col">method </span><span class="target">→ cpt_soil_classification_method</span></span><span class="key">FK</span><span class="text"><span class="col">based_on_id </span><span class="target">→ cpt_soil_classification</span></span><span class="key"></span><span class="text"><span class="col">tool · tool_version · responsible · operator</span></span><span class="key"></span><span class="text"><span class="col">interpreted_at · method_record · note</span></span></div></details><ul class="children"><li class="node" style="--d:2"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt_soil_classification_layer</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK FK</span><span class="text"><span class="col">cpt_soil_classification_id</span></span><span class="key"></span><span class="text"><span class="col"></span><span class="target">→ cpt_soil_classification</span></span><span class="key">PK</span><span class="text"><span class="col">top_elevation</span></span><span class="key">FK ▾</span><span class="text"><span class="col">soil_name </span><span class="target">→ soil_name</span></span><span class="key"></span><span class="text"><span class="col">bottom_elevation</span></span></div></details></li><li class="node" style="--d:2"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt_soil_classification_adoption</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK FK</span><span class="text"><span class="col">cpt_soil_classification_id</span></span><span class="key"></span><span class="text"><span class="col"></span><span class="target">→ cpt_soil_classification</span></span><span class="key">PK</span><span class="text"><span class="col">adopted_at</span></span><span class="key"></span><span class="text"><span class="col">adopted_by · note</span></span></div></details></li></ul></li><li class="node has-children" style="--d:1"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt_groundwater_level</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">cpt_groundwater_level_id</span></span><span class="key">FK</span><span class="text"><span class="col">cpt_id </span><span class="other-schema">→ gi.cpt</span></span><span class="key">FK ▾</span><span class="text"><span class="col">method </span><span class="target">→ cpt_groundwater_level_method</span></span><span class="key">FK</span><span class="text"><span class="col">based_on_id </span><span class="target">→ cpt_groundwater_level</span></span><span class="key"></span><span class="text"><span class="col">tool · tool_version · responsible · operator</span></span><span class="key"></span><span class="text"><span class="col">interpreted_at · method_record · note</span></span><span class="key"></span><span class="text"><span class="col">groundwater_level</span></span></div></details><ul class="children"><li class="node" style="--d:2"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt_groundwater_level_adoption</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK FK</span><span class="text"><span class="col">cpt_groundwater_level_id </span><span class="target">→ cpt_groundwater_level</span></span><span class="key">PK</span><span class="text"><span class="col">adopted_at</span></span><span class="key"></span><span class="text"><span class="col">adopted_by · note</span></span></div></details></li></ul></li></ul></li>
+<li class="node section has-children lookup" style="--d:0"><details class="lookups"><summary class="row heading"><span class="label">egm · lookup tables</span><span class="names">soil_name · cpt_soil_classification_method · cpt_groundwater_level_method</span><span class="toggle" aria-hidden="true"></span></summary><ul class="children"><li class="node" style="--d:1"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">soil_name</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">soil_name</span></span><span class="key"></span><span class="text"><span class="col">label</span></span><span class="key">rows</span><span class="text"><span class="col">grind · zand · silt · klei · veen · … (14)</span></span></div></details></li><li class="node" style="--d:1"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt_soil_classification_method</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">method</span></span><span class="key"></span><span class="text"><span class="col">label</span></span><span class="key">rows</span><span class="text"><span class="col">robertson · machineLearning · manual</span></span></div></details></li><li class="node" style="--d:1"><details class="table"><summary class="row"><span class="marker table"></span><span class="name">cpt_groundwater_level_method</span><span class="toggle" aria-hidden="true"></span></summary><div class="columns"><span class="key">PK</span><span class="text"><span class="col">method</span></span><span class="key"></span><span class="text"><span class="col">label</span></span><span class="key">rows</span><span class="text"><span class="col">cptu_hydrostatic_fit · manual</span></span></div></details></li></ul></details></li>
+      </ul>
+    </div>
+    <div class="legend">
+      <div class="line">
+        <span><i class="swatch" style="background:var(--ink)"></i>table</span>
+        <span><i class="swatch" style="border:1px solid var(--muted)"></i>view</span>
+        <span>indented = child</span>
+        <span>click a table for its columns</span>
+      </div>
+      <div class="keys"><span class="k">PK</span><span>primary key: together these columns identify a row</span><span class="k">UQ</span><span>this column never repeats (not the row&#x27;s identity)</span><span class="k">FK  →</span><span>foreign key to the named table</span><span class="k">FK ▾ →</span><span>foreign key to a lookup table</span><span class="k">→ gi.x</span><span>the table is in another schema (here gi)</span><span class="k">from</span><span>what a view reads</span><span class="k">rows</span><span>what a lookup table holds</span></div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll(".controls button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const open = button.dataset.open === "true";
+        document.querySelectorAll(".diagram details").forEach((d) => { d.open = open; });
+      });
+    });
+  </script>
+</body>
+</html>
