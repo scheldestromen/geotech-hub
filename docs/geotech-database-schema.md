@@ -1,6 +1,6 @@
-# geotech-hub database schema
+# geotech database schema
 
-Generated from `db/schema.sql` by `docs/scripts/bedrock_schema_diagram.py`. Run that script again after changing the schema; don't edit this file by hand. The same diagram, with tables that open to show their columns, is in `site/bedrock-schema-diagram.html`.
+Generated from `db/schema.sql` by `docs/scripts/bedrock_schema_diagram.py`. Run that script again after changing the schema; don't edit this file by hand. The same diagram, with tables that open to show their columns, is in `site/geotech-database-schema.html`.
 
 Each table sits under the table it depends on. The shorthand has only the tables; the verbose diagram adds every column.
 

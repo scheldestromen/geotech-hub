@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Draw a bedrock-schema-diagram from SQL DDL: the schema as indented trees of tables.
 
-Writes two files:
+Writes two files, named after the title:
 
-    docs/bedrock-schema-diagram.md         the shorthand and the verbose ASCII diagram
-    docs/site/bedrock-schema-diagram.html  one tree whose tables open to show their columns
+    docs/geotech-database-schema.md         the shorthand and the verbose ASCII diagram
+    docs/site/geotech-database-schema.html  one tree whose tables open to show their columns
 
 Run, with the standard library only (defaults are this repo's db/schema.sql, docs/ and docs/site/):
 
@@ -784,7 +784,8 @@ def main() -> None:
                         help="folder to write the HTML diagram to")
     parser.add_argument("--grains", type=Path,
                         help='TOML of "schema.table" = "one per …", to show what one row of each table is')
-    parser.add_argument("--title", help="defaults to '<repo folder> database schema'")
+    parser.add_argument("--title", default="geotech database schema",
+                        help="the diagrams' title, which also names the two files")
     parser.add_argument("--repo-url", help="GitHub link in the HTML; defaults to the git remote origin")
     args = parser.parse_args()
     repo_url = args.repo_url or github_url(args.schema_sql.resolve().parent)
@@ -792,14 +793,15 @@ def main() -> None:
     database = read_database(args.schema_sql.read_text(encoding="utf-8"))
     grains = tomllib.loads(args.grains.read_text(encoding="utf-8")) if args.grains else None
     sections, missing_grains = build_sections(database, grains)
-    title = args.title or f"{args.schema_sql.resolve().parent.parent.name} database schema"
+    title = args.title
+    file_stem = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
     schema_shown, script_shown = shown_path(args.schema_sql), shown_path(Path(__file__))
     generated_by = f"Generated from {schema_shown} by {script_shown}. Edit those, not this file."
 
     shorthand, wide_shorthand = render_ascii(sections, verbose=False)
     verbose, wide_verbose = render_ascii(sections, verbose=True)
-    markdown_path = args.out / "bedrock-schema-diagram.md"
-    html_path = args.html_out / "bedrock-schema-diagram.html"
+    markdown_path = args.out / f"{file_stem}.md"
+    html_path = args.html_out / f"{file_stem}.html"
     html_shown = Path(os.path.relpath(html_path, args.out)).as_posix()
     markdown = render_markdown(title, schema_shown, script_shown, html_shown, shorthand, verbose)
     for path, text in [(markdown_path, markdown), (html_path, render_html(title, sections, generated_by, repo_url))]:
