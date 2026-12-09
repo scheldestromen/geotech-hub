@@ -21,6 +21,10 @@ How the tree is read from the DDL:
   tables, is a lookup table. Lookup tables get their own section per schema, with a
   `rows` line, and a link into one is `FK ▾`.
 - A view sits under the table it reads that is highest in the tree.
+- A schema gets a section, after the schemas it refers to, labeled with its
+  COMMENT ON SCHEMA up to the first comma.
+
+The DDL can be hand-written or pg_dump output, which adds keys in ALTER TABLE statements.
 """
 
 from __future__ import annotations
@@ -203,8 +207,25 @@ def parse_insert(table: Table, values_sql: str) -> None:
             table.rows.append(first[1].strip().strip("'").replace("''", "'"))
 
 
+def order_by_references(schemas: list[str], tables: dict[str, Table]) -> list[str]:
+    """A schema after the schemas its tables refer to, as source before gi before egm;
+    otherwise in the order the DDL creates them."""
+    refers_to = {schema: set() for schema in schemas}
+    for table in tables.values():
+        for column in table.columns:
+            if column.references and column.references.split(".")[0] != table.schema:
+                refers_to[table.schema].add(column.references.split(".")[0])
+    ordered: list[str] = []
+    while len(ordered) < len(schemas):
+        remaining = [schema for schema in schemas if schema not in ordered]
+        ready = [schema for schema in remaining if refers_to[schema] <= set(ordered)]
+        ordered.append((ready or remaining)[0])  # a cycle: keep the DDL's order
+    return ordered
+
+
 def read_database(sql: str) -> Database:
     schemas: list[str] = []
+    descriptions: dict[str, str] = {}
     tables: dict[str, Table] = {}
     for statement in split_top_level(strip_sql_comments(sql), ";"):
         statement = " ".join(statement.split())
@@ -222,6 +243,13 @@ def read_database(sql: str) -> Database:
             tables[table.name] = table
         elif match := re.match(r"CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+([\w.]+)\s+AS\s+(.*)$", statement, re.IGNORECASE):
             tables[match[1]] = parse_view(match[1], match[2], tables)
+        elif match := re.match(r"ALTER\s+TABLE\s+(?:ONLY\s+)?([\w.]+)\s+ADD\s+(CONSTRAINT\s+.*)$", statement, re.IGNORECASE):
+            # pg_dump writes keys after the tables, as ALTER TABLE ONLY … ADD CONSTRAINT.
+            if match[1] in tables:
+                apply_table_constraint(tables[match[1]], match[2])
+        elif match := re.match(r"COMMENT\s+ON\s+SCHEMA\s+(\w+)\s+IS\s+'((?:[^']|'')*)'$", statement, re.IGNORECASE):
+            # Up to the first comma: a section label stays short.
+            descriptions[match[1]] = re.split(r"[,;:]", match[2].replace("''", "'"))[0].strip()
         elif match := re.match(r"INSERT\s+INTO\s+([\w.]+)\s*(?:\([^)]*\)\s*)?VALUES\s+(.*)$", statement, re.IGNORECASE):
             if match[1] in tables:
                 parse_insert(tables[match[1]], match[2])
@@ -235,13 +263,7 @@ def read_database(sql: str) -> Database:
     for table in tables.values():
         if table.schema not in schemas:
             schemas.append(table.schema)
-
-    descriptions = {}
-    for name, description in re.findall(r"^--\s*(\w+):\s*(.+?)\s*$", sql, re.MULTILINE):
-        if name in schemas and name not in descriptions:
-            # Up to the first comma: a section label stays short.
-            descriptions[name] = re.split(r"[,;:]", description)[0].strip()
-    return Database(schemas, descriptions, tables)
+    return Database(order_by_references(schemas, tables), descriptions, tables)
 
 
 # ===========================================================================
