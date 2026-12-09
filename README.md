@@ -8,7 +8,7 @@ geotech-hub/
 ├── .env.example
 ├── db/
 │   ├── schema.sql       # generated from migrations/ by dump_schema.sh
-│   ├── migrations/      # <timestamp>_<name>.sql, applied by dbmate
+│   ├── migrations/      # 001_create_source_gi_egm.sql, 002_… applied in order by dbmate
 │   ├── dump_schema.sh
 │   └── seed/            # script that populates a dev database from a publicly published dataset. DuckLake for now.
 ├── docs/
@@ -40,11 +40,13 @@ An edit made in the hub stays in the hub. Copy it into `notebooks/` to keep it.
 
 The migrations in `db/migrations/` are the schema, run in order by [dbmate](https://github.com/amacneil/dbmate). Each one is a SQL file with a `-- migrate:up` section that makes a change and a `-- migrate:down` section that undoes it. Rows that every database needs, such as the soil names in lookup tables, go into a migration too.
 
-1. `just new-migration add_borehole` starts `db/migrations/<timestamp>_add_borehole.sql`.
+1. `just new-migration add_borehole` starts `db/migrations/002_add_borehole.sql`, numbered after the last migration.
 2. `just migrate` applies it to the local database, then runs `just schema`.
 3. `just schema` regenerates `db/schema.sql` and the schema diagram in `docs/`. It builds a scratch database from the migrations alone and dumps it with `pg_dump`, so `schema.sql` never contains anything that only the local database has. Commit the generated files with the migration.
 
 `just rollback` runs the latest migration's `migrate:down` against the local database. Never edit a migration that has run on the server: write a new one. Never edit `db/schema.sql` by hand either.
+
+If two branches both add a migration with the same number, dbmate refuses to run with "duplicate migration version", and `just up` stops. Renumber the one that hasn't run on the server yet.
 
 On Windows, WSL stops its Linux distro 15 seconds after the last WSL terminal closes, and Docker stops with it. To keep the stack running, add this to `%USERPROFILE%\.wslconfig`, then run `wsl --shutdown`:
 

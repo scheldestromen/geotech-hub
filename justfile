@@ -17,9 +17,11 @@ down:
     -uv run ops/hub.py end-sessions
     {{docker}} compose down
 
-# Start a migration in db/migrations/, named <timestamp>_<name>.sql
+# Start a migration in db/migrations/, numbered after the last one: 002_<name>.sql
 new-migration name:
-    {{docker}} compose run --rm dbmate new {{name}}
+    @next=$(ls db/migrations | awk -F_ '/^[0-9]+_/ { if ($1 + 0 > last) last = $1 + 0 } END { printf "%03d", last + 1 }'); \
+    printf -- '-- migrate:up\n\n\n-- migrate:down\n' > "db/migrations/${next}_{{name}}.sql"; \
+    echo "created db/migrations/${next}_{{name}}.sql"
 
 # Apply new migrations to the database, then regenerate db/schema.sql
 migrate: && schema
