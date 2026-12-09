@@ -1,0 +1,63 @@
+# marimohub + PostGIS, laid out as marimohub's single-instance deployment:
+# the hub on the host network, one Docker container per notebook kernel, and
+# kernels reached through the hub (proxy exposure), so only port 3000 is served.
+# .env holds what differs between a laptop and the server: auth, URL, secrets.
+name: geotech-hub
+
+services:
+  postgis:
+    image: postgis/postgis:18-3.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - 127.0.0.1:${POSTGRES_PORT:-5432}:5432
+    volumes:
+      - postgis-data:/var/lib/postgresql
+      # Runs once, on an empty data volume, after the image's own PostGIS setup.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/20_schema.sql:ro
+    networks:
+      - kernels
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"]
+      interval: 5s
+      retries: 10
+
+  marimohub:
+    build: ops/marimohub
+    image: geotech-hub/marimohub
+    restart: unless-stopped
+    # Serves :3000 and reaches the kernel containers on 127.0.0.1.
+    network_mode: host
+    # The hub drains for up to 120 s on shutdown while it runs maintenance.
+    stop_grace_period: 140s
+    env_file: .env
+    environment:
+      MARIMOHUB_BIND_HOST: 127.0.0.1
+      MARIMOHUB_STORAGE_BACKEND: fs
+      MARIMOHUB_STORAGE_FS_ROOT: /var/lib/marimohub
+      MARIMOHUB_COMPUTE_BACKEND: docker
+      MARIMOHUB_COMPUTE_DOCKER_HOST: localhost
+      MARIMOHUB_COMPUTE_DOCKER_BIND_HOST: 127.0.0.1
+      # Kernels join the network PostGIS is on and reach it as postgis:5432.
+      MARIMOHUB_COMPUTE_DOCKER_NETWORK: geotech-hub-kernels
+      MARIMOHUB_COMPUTE_DOCKER_OWNER_TAG: geotech-hub
+      MARIMOHUB_SANDBOX_EXPOSURE: proxy
+      MARIMOHUB_SANDBOX_PROXY_ACK_UNTRUSTED: "true"
+      MARIMOHUB_RUN_MAINTENANCE: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - marimohub-data:/var/lib/marimohub
+    depends_on:
+      postgis:
+        condition: service_healthy
+
+networks:
+  kernels:
+    name: geotech-hub-kernels
+
+volumes:
+  postgis-data:
+  marimohub-data:
