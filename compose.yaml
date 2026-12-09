@@ -31,7 +31,7 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgis:5432/${POSTGRES_DB}?sslmode=disable
       DBMATE_MIGRATIONS_DIR: /db/migrations
-      # db/schema.sql comes from the migrations alone (just schema), not from this database.
+      # db/schema.sql comes from the migrations alone (just generate-schema), not from this database.
       DBMATE_NO_DUMP_SCHEMA: "true"
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
