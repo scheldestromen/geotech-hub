@@ -10,57 +10,57 @@ default:
     @just --list --unsorted
 
 # ---------------------------------------------------------------------------
-# The stack: PostGIS and marimohub
+# compose: the whole stack, PostGIS and marimohub
 # ---------------------------------------------------------------------------
 
 # Start PostGIS, apply new migrations, start marimohub
-[group('stack')]
+[group('compose')]
 up:
     {{docker}} compose up -d --build
 
 # Stop everything; the database and the hub's notebooks are kept
-[group('stack')]
+[group('compose')]
 down:
     -uv run ops/hub.py end-sessions
     {{docker}} compose down
 
 # Follow the logs of PostGIS and marimohub
-[group('stack')]
+[group('compose')]
 logs:
     {{docker}} compose logs -f
 
 # ---------------------------------------------------------------------------
-# The database schema: migrations in db/migrations/
+# postgis: the database schema, migrations in db/migrations/
 # ---------------------------------------------------------------------------
 
 # Create db/migrations/<next number>_<name>.sql
-[group('database')]
+[group('postgis')]
 new-migration name:
     @next=$(ls db/migrations | awk -F_ '/^[0-9]+_/ { if ($1 + 0 > last) last = $1 + 0 } END { printf "%03d", last + 1 }'); \
     printf -- '-- migrate:up\n\n\n-- migrate:down\n' > "db/migrations/${next}_{{name}}.sql"; \
     echo "created db/migrations/${next}_{{name}}.sql"
 
 # Apply new migrations to the local database, then generate-schema
-[group('database')]
+[group('postgis')]
 migrate: && generate-schema
     {{docker}} compose run --rm dbmate up
 
 # Undo the latest migration in the local database
-[group('database')]
+[group('postgis')]
 rollback:
     {{docker}} compose run --rm dbmate rollback
 
 # Write db/schema.sql and the diagram in docs/ from the migrations
-[group('database')]
+[group('postgis')]
 generate-schema:
     {{docker}} compose run --rm --entrypoint sh dbmate /db/dump_schema.sh
     uv run docs/scripts/bedrock_schema_diagram.py
 
 # ---------------------------------------------------------------------------
-# Notebooks
+# marimohub: the notebooks in notebooks/
 # ---------------------------------------------------------------------------
 
 # Upload notebooks/ to marimohub, uncommitted changes included
-[group('notebooks')]
+[group('marimohub')]
 push-notebooks:
     uv run ops/hub.py sync
