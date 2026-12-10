@@ -16,8 +16,11 @@ geotech-hub/
 │   └── site/            # GitHub Pages: overview, schema & notebook docs
 ├── notebooks/           # git-synced into marimohub
 └── ops/
-    ├── marimohub/       # the hub's image: marimohub plus the docker CLI
-    ├── hub.py           # pushes notebooks/ into marimohub, ends its sessions
+    ├── marimohub/
+    │   ├── Dockerfile                 # the hub's image: marimohub plus the docker CLI
+    │   ├── api_client.py              # talks to marimohub's API, for the two scripts below
+    │   ├── push_notebooks.py          # just push-notebooks
+    │   └── stop_notebook_sessions.py  # just down runs it first
     └── backup.sh        # pg_dump → R2
 ```
 

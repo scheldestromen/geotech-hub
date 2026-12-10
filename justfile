@@ -21,7 +21,7 @@ up:
 # Stop everything; the database and the hub's notebooks are kept
 [group('compose')]
 down:
-    -uv run ops/hub.py end-sessions
+    -uv run ops/marimohub/stop_notebook_sessions.py
     {{docker}} compose down
 
 # Follow the logs of PostGIS and marimohub
@@ -63,4 +63,4 @@ generate-schema:
 # Upload notebooks/ to marimohub, uncommitted changes included
 [group('marimohub')]
 push-notebooks:
-    uv run ops/hub.py sync
+    uv run ops/marimohub/push_notebooks.py
