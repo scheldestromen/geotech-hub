@@ -59,7 +59,7 @@ CREATE SCHEMA source;
 -- Name: SCHEMA source; Type: COMMENT; Schema: -; Owner: -
 --
 
-COMMENT ON SCHEMA source IS 'delivered files, byte for byte';
+COMMENT ON SCHEMA source IS 'original files: ingested, API requests & responses';
 
 
 SET default_tablespace = '';
@@ -78,7 +78,7 @@ CREATE TABLE egm.cpt_groundwater_level (
     tool_version character varying,
     responsible character varying NOT NULL,
     interpreted_by character varying,
-    interpreted_at timestamp without time zone NOT NULL,
+    interpreted_at timestamp with time zone NOT NULL,
     method_record jsonb,
     note character varying,
     based_on_id bigint,
@@ -94,7 +94,7 @@ CREATE TABLE egm.cpt_groundwater_level_adoption (
     cpt_groundwater_level_id bigint CONSTRAINT cpt_groundwater_level_adoptio_cpt_groundwater_level_id_not_null NOT NULL,
     responsible character varying NOT NULL,
     adopted_by character varying,
-    adopted_at timestamp without time zone NOT NULL,
+    adopted_at timestamp with time zone NOT NULL,
     note character varying
 );
 
@@ -135,7 +135,7 @@ CREATE TABLE egm.cpt_soil_classification (
     tool_version character varying,
     responsible character varying NOT NULL,
     interpreted_by character varying,
-    interpreted_at timestamp without time zone NOT NULL,
+    interpreted_at timestamp with time zone NOT NULL,
     method_record jsonb,
     note character varying,
     based_on_id bigint
@@ -150,7 +150,7 @@ CREATE TABLE egm.cpt_soil_classification_adoption (
     cpt_soil_classification_id bigint CONSTRAINT cpt_soil_classification_ado_cpt_soil_classification_id_not_null NOT NULL,
     responsible character varying NOT NULL,
     adopted_by character varying,
-    adopted_at timestamp without time zone NOT NULL,
+    adopted_at timestamp with time zone NOT NULL,
     note character varying
 );
 
@@ -365,7 +365,7 @@ CREATE TABLE source.file (
     media_type character varying NOT NULL,
     format character varying NOT NULL,
     name character varying,
-    stored_at timestamp without time zone NOT NULL
+    stored_at timestamp with time zone NOT NULL
 );
 
 

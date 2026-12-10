@@ -22,7 +22,7 @@ How the tree is read from the DDL:
   `rows` line, and a link into one is `FK ▾`.
 - A view sits under the table it reads that is highest in the tree.
 - A schema gets a section, after the schemas it refers to, labeled with its
-  COMMENT ON SCHEMA up to the first comma.
+  COMMENT ON SCHEMA.
 
 The DDL can be hand-written or pg_dump output, which adds keys in ALTER TABLE statements.
 """
@@ -248,8 +248,7 @@ def read_database(sql: str) -> Database:
             if match[1] in tables:
                 apply_table_constraint(tables[match[1]], match[2])
         elif match := re.match(r"COMMENT\s+ON\s+SCHEMA\s+(\w+)\s+IS\s+'((?:[^']|'')*)'$", statement, re.IGNORECASE):
-            # Up to the first comma: a section label stays short.
-            descriptions[match[1]] = re.split(r"[,;:]", match[2].replace("''", "'"))[0].strip()
+            descriptions[match[1]] = match[2].replace("''", "'").strip()
         elif match := re.match(r"INSERT\s+INTO\s+([\w.]+)\s*(?:\([^)]*\)\s*)?VALUES\s+(.*)$", statement, re.IGNORECASE):
             if match[1] in tables:
                 parse_insert(tables[match[1]], match[2])

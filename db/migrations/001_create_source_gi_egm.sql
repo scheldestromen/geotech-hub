@@ -3,14 +3,14 @@ CREATE SCHEMA source;
 CREATE SCHEMA gi;
 CREATE SCHEMA egm;
 
--- The diagram in docs/ takes each section's label from these, up to the first comma.
-COMMENT ON SCHEMA source IS 'delivered files, byte for byte';
+-- The diagram in docs/ labels each section with these.
+COMMENT ON SCHEMA source IS 'original files: ingested, API requests & responses';
 COMMENT ON SCHEMA gi IS 'ground investigation';
 COMMENT ON SCHEMA egm IS 'engineering geological model';
 
 
 -- ===========================================================================
--- source: delivered files, byte for byte
+-- source: original files: ingested, API requests & responses
 -- ===========================================================================
 
 -- Never delete a row: method_record refers to files by sha256, without a foreign key.
@@ -20,7 +20,7 @@ CREATE TABLE source.file (
     media_type VARCHAR NOT NULL,   -- IANA, e.g. text/plain; charset=windows-1252
     format     VARCHAR NOT NULL,   -- {who defines it}/{what it is}, e.g. bro/cpt, cptcore/classify/response
     name       VARCHAR,            -- first name delivered under; NULL for a request
-    stored_at  TIMESTAMP NOT NULL
+    stored_at  TIMESTAMPTZ NOT NULL
 );
 
 
@@ -164,7 +164,7 @@ CREATE TABLE egm.cpt_soil_classification (
     tool_version               VARCHAR,
     responsible                VARCHAR NOT NULL,  -- the organisation
     interpreted_by             VARCHAR,           -- the person
-    interpreted_at             TIMESTAMP NOT NULL,
+    interpreted_at             TIMESTAMPTZ NOT NULL,
     method_record              JSONB,
     note                       VARCHAR,
     based_on_id                BIGINT REFERENCES egm.cpt_soil_classification(cpt_soil_classification_id)
@@ -182,7 +182,7 @@ CREATE TABLE egm.cpt_soil_classification_adoption (
     cpt_soil_classification_id BIGINT NOT NULL REFERENCES egm.cpt_soil_classification(cpt_soil_classification_id),
     responsible                VARCHAR NOT NULL,  -- the organisation
     adopted_by                 VARCHAR,           -- the person
-    adopted_at                 TIMESTAMP NOT NULL,
+    adopted_at                 TIMESTAMPTZ NOT NULL,
     note                       VARCHAR,
     PRIMARY KEY (cpt_soil_classification_id, adopted_at)
 );
@@ -204,7 +204,7 @@ CREATE TABLE egm.cpt_groundwater_level (
     tool_version             VARCHAR,
     responsible              VARCHAR NOT NULL,  -- the organisation
     interpreted_by           VARCHAR,           -- the person
-    interpreted_at           TIMESTAMP NOT NULL,
+    interpreted_at           TIMESTAMPTZ NOT NULL,
     method_record            JSONB,
     note                     VARCHAR,
     based_on_id              BIGINT REFERENCES egm.cpt_groundwater_level(cpt_groundwater_level_id),
@@ -215,7 +215,7 @@ CREATE TABLE egm.cpt_groundwater_level_adoption (
     cpt_groundwater_level_id BIGINT NOT NULL REFERENCES egm.cpt_groundwater_level(cpt_groundwater_level_id),
     responsible              VARCHAR NOT NULL,  -- the organisation
     adopted_by               VARCHAR,           -- the person
-    adopted_at               TIMESTAMP NOT NULL,
+    adopted_at               TIMESTAMPTZ NOT NULL,
     note                     VARCHAR,
     PRIMARY KEY (cpt_groundwater_level_id, adopted_at)
 );
@@ -234,7 +234,7 @@ CREATE TABLE egm.cpt_groundwater_level_adoption (
 --     tool_version    VARCHAR,
 --     responsible     VARCHAR NOT NULL,  -- the organisation
 --     interpreted_by  VARCHAR,           -- the person
---     interpreted_at  TIMESTAMP NOT NULL,
+--     interpreted_at  TIMESTAMPTZ NOT NULL,
 --     method_record   JSONB,
 --     note            VARCHAR,
 --     result          VARCHAR  -- where the model is stored, such as an S3 path
@@ -257,7 +257,7 @@ CREATE TABLE egm.cpt_groundwater_level_adoption (
 -- CREATE TABLE egm.ground_model_adoption (
 --     ground_model_id BIGINT NOT NULL REFERENCES egm.ground_model(ground_model_id),
 --     adopted_by      VARCHAR NOT NULL,
---     adopted_at      TIMESTAMP NOT NULL,
+--     adopted_at      TIMESTAMPTZ NOT NULL,
 --     note            VARCHAR,
 --     PRIMARY KEY (ground_model_id, adopted_at)
 -- );

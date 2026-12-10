@@ -7,7 +7,7 @@ Each table sits under the table it depends on. The shorthand has only the tables
 ## Shorthand
 
 ```
-source · delivered files
+source · original files: ingested, API requests & responses
 └── ■ file
 
 gi · ground investigation
@@ -34,7 +34,7 @@ lookup tables
 ## Verbose
 
 ```
-source · delivered files
+source · original files: ingested, API requests & responses
 │
 └── ■ file
           PK      sha256
