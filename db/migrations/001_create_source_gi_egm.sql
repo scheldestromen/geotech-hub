@@ -115,7 +115,9 @@ JOIN gi.cpt USING (cpt_id);
 -- ===========================================================================
 
 -- tool is the software that produced an interpretation, manual ones included
--- (cpt-anywidget, Leapfrog Works). tool, tool_version and operator are NULL when unknown.
+-- (cpt-anywidget, Leapfrog Works). responsible is the organisation, interpreted_by
+-- and adopted_by the person. tool, tool_version, interpreted_by and adopted_by are
+-- NULL when unknown.
 -- method_record holds what is particular to a method: parameters and diagnostics,
 -- or an API's request and response by sha256.
 -- Append-only: an edit is a new row whose based_on_id names the one it started
@@ -161,7 +163,7 @@ CREATE TABLE egm.cpt_soil_classification (
     tool                       VARCHAR,
     tool_version               VARCHAR,
     responsible                VARCHAR NOT NULL,  -- the organisation
-    operator                   VARCHAR,           -- the person
+    interpreted_by             VARCHAR,           -- the person
     interpreted_at             TIMESTAMP NOT NULL,
     method_record              JSONB,
     note                       VARCHAR,
@@ -178,7 +180,8 @@ CREATE TABLE egm.cpt_soil_classification_layer (
 
 CREATE TABLE egm.cpt_soil_classification_adoption (
     cpt_soil_classification_id BIGINT NOT NULL REFERENCES egm.cpt_soil_classification(cpt_soil_classification_id),
-    adopted_by                 VARCHAR NOT NULL,
+    responsible                VARCHAR NOT NULL,  -- the organisation
+    adopted_by                 VARCHAR,           -- the person
     adopted_at                 TIMESTAMP NOT NULL,
     note                       VARCHAR,
     PRIMARY KEY (cpt_soil_classification_id, adopted_at)
@@ -200,7 +203,7 @@ CREATE TABLE egm.cpt_groundwater_level (
     tool                     VARCHAR,
     tool_version             VARCHAR,
     responsible              VARCHAR NOT NULL,  -- the organisation
-    operator                 VARCHAR,           -- the person
+    interpreted_by           VARCHAR,           -- the person
     interpreted_at           TIMESTAMP NOT NULL,
     method_record            JSONB,
     note                     VARCHAR,
@@ -210,7 +213,8 @@ CREATE TABLE egm.cpt_groundwater_level (
 
 CREATE TABLE egm.cpt_groundwater_level_adoption (
     cpt_groundwater_level_id BIGINT NOT NULL REFERENCES egm.cpt_groundwater_level(cpt_groundwater_level_id),
-    adopted_by               VARCHAR NOT NULL,
+    responsible              VARCHAR NOT NULL,  -- the organisation
+    adopted_by               VARCHAR,           -- the person
     adopted_at               TIMESTAMP NOT NULL,
     note                     VARCHAR,
     PRIMARY KEY (cpt_groundwater_level_id, adopted_at)
@@ -229,7 +233,7 @@ CREATE TABLE egm.cpt_groundwater_level_adoption (
 --     tool            VARCHAR,
 --     tool_version    VARCHAR,
 --     responsible     VARCHAR NOT NULL,  -- the organisation
---     operator        VARCHAR,           -- the person
+--     interpreted_by  VARCHAR,           -- the person
 --     interpreted_at  TIMESTAMP NOT NULL,
 --     method_record   JSONB,
 --     note            VARCHAR,

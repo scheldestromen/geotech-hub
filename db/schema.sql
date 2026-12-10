@@ -77,7 +77,7 @@ CREATE TABLE egm.cpt_groundwater_level (
     tool character varying,
     tool_version character varying,
     responsible character varying NOT NULL,
-    operator character varying,
+    interpreted_by character varying,
     interpreted_at timestamp without time zone NOT NULL,
     method_record jsonb,
     note character varying,
@@ -92,7 +92,8 @@ CREATE TABLE egm.cpt_groundwater_level (
 
 CREATE TABLE egm.cpt_groundwater_level_adoption (
     cpt_groundwater_level_id bigint CONSTRAINT cpt_groundwater_level_adoptio_cpt_groundwater_level_id_not_null NOT NULL,
-    adopted_by character varying NOT NULL,
+    responsible character varying NOT NULL,
+    adopted_by character varying,
     adopted_at timestamp without time zone NOT NULL,
     note character varying
 );
@@ -133,7 +134,7 @@ CREATE TABLE egm.cpt_soil_classification (
     tool character varying,
     tool_version character varying,
     responsible character varying NOT NULL,
-    operator character varying,
+    interpreted_by character varying,
     interpreted_at timestamp without time zone NOT NULL,
     method_record jsonb,
     note character varying,
@@ -147,7 +148,8 @@ CREATE TABLE egm.cpt_soil_classification (
 
 CREATE TABLE egm.cpt_soil_classification_adoption (
     cpt_soil_classification_id bigint CONSTRAINT cpt_soil_classification_ado_cpt_soil_classification_id_not_null NOT NULL,
-    adopted_by character varying NOT NULL,
+    responsible character varying NOT NULL,
+    adopted_by character varying,
     adopted_at timestamp without time zone NOT NULL,
     note character varying
 );

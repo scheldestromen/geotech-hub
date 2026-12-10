@@ -84,28 +84,28 @@ egm · engineering geological model
 │   │     FK      cpt_id → gi.cpt
 │   │     FK ▾    method → cpt_groundwater_level_method
 │   │     FK      based_on_id → cpt_groundwater_level
-│   │             tool · tool_version · responsible · operator
+│   │             tool · tool_version · responsible · interpreted_by
 │   │             interpreted_at · method_record · note
 │   │             groundwater_level
 │   │
 │   └── ■ cpt_groundwater_level_adoption
 │             PK FK   cpt_groundwater_level_id → cpt_groundwater_level
 │             PK      adopted_at
-│                     adopted_by · note
+│                     responsible · adopted_by · note
 │
 └── ■ cpt_soil_classification
     │     PK      cpt_soil_classification_id
     │     FK      cpt_id → gi.cpt
     │     FK ▾    method → cpt_soil_classification_method
     │     FK      based_on_id → cpt_soil_classification
-    │             tool · tool_version · responsible · operator
+    │             tool · tool_version · responsible · interpreted_by
     │             interpreted_at · method_record · note
     │
     ├── ■ cpt_soil_classification_adoption
     │         PK FK   cpt_soil_classification_id
     │                 → cpt_soil_classification
     │         PK      adopted_at
-    │                 adopted_by · note
+    │                 responsible · adopted_by · note
     │
     └── ■ cpt_soil_classification_layer
               PK FK   cpt_soil_classification_id
