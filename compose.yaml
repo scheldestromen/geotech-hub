@@ -53,8 +53,21 @@ services:
     network_mode: host
     # The hub drains for up to 120 s on shutdown while it runs maintenance.
     stop_grace_period: 140s
-    env_file: .env
     environment:
+      # From .env, only the settings named here: a key without a value takes the one
+      # in .env, and is left out if .env has none. The hub has no use for the backup
+      # keys, so it doesn't get them.
+      MARIMOHUB_APP_BASE_URL:
+      MARIMOHUB_SECRETS_KEK:
+      MARIMOHUB_AUTH_SESSION_SECRET:
+      MARIMOHUB_AUTH_BACKEND:
+      MARIMOHUB_AUTH_DEV_EMAIL:
+      MARIMOHUB_AUTH_OIDC_ISSUER:
+      MARIMOHUB_AUTH_OIDC_CLIENT_ID:
+      MARIMOHUB_AUTH_OIDC_CLIENT_SECRET:
+      MARIMOHUB_AUTH_OIDC_REDIRECT_URI:
+      MARIMOHUB_AUTH_ALLOWED_EMAIL_DOMAINS:
+      # The same everywhere.
       MARIMOHUB_BIND_HOST: 127.0.0.1
       MARIMOHUB_STORAGE_BACKEND: fs
       MARIMOHUB_STORAGE_FS_ROOT: /var/lib/marimohub
