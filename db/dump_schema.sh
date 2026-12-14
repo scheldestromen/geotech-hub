@@ -9,9 +9,6 @@ set -eu
 scratch_database="${POSTGRES_DB}_schema_dump"
 scratch_url="postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgis:5432/${scratch_database}?sslmode=disable"
 
-# On a new volume, compose's pg_isready healthcheck passes while Postgres still runs its
-# init server, which takes no TCP connections. CI always starts on a new volume.
-dbmate --url "$scratch_url" wait
 dbmate --url "$scratch_url" drop >/dev/null 2>&1 || true
 dbmate --url "$scratch_url" create
 dbmate --url "$scratch_url" up
