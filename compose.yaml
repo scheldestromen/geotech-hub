@@ -7,6 +7,8 @@ name: geotech-hub
 services:
   postgis:
     image: postgis/postgis:18-3.6
+    # postgis/postgis is published for amd64 only; Apple Silicon runs it under Rosetta.
+    platform: linux/amd64
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
