@@ -8,8 +8,8 @@
     {
       "description": "The marimo version inside the notebook image. PyPI has release dates and security advisories; the image registry, ghcr.io, has neither.",
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.env\\.example$/"],
-      "matchStrings": ["MARIMOHUB_COMPUTE_IMAGE=\\S+-marimo(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "managerFilePatterns": ["/^compose\\.yaml$/"],
+      "matchStrings": ["MARIMOHUB_COMPUTE_IMAGE: \\S+-marimo(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "marimo",
       "datasourceTemplate": "pypi"
     },

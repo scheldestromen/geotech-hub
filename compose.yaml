@@ -59,6 +59,8 @@ services:
       MARIMOHUB_STORAGE_BACKEND: fs
       MARIMOHUB_STORAGE_FS_ROOT: /var/lib/marimohub
       MARIMOHUB_COMPUTE_BACKEND: docker
+      # Image each notebook kernel runs in.
+      MARIMOHUB_COMPUTE_IMAGE: ghcr.io/marimo-team/marimo-sandbox:py3.13-marimo0.26.1
       MARIMOHUB_COMPUTE_DOCKER_HOST: localhost
       MARIMOHUB_COMPUTE_DOCKER_BIND_HOST: 127.0.0.1
       # Kernels join the network PostGIS is on and reach it as postgis:5432.
