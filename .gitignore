@@ -1,1 +1,7 @@
 .env
+
+# Python bytecode
+__pycache__/
+
+# marimo's saved notebook sessions, outputs included
+__marimo__/
