@@ -1,0 +1,51 @@
+# Fails when db/schema.sql or the schema diagram in docs/ differs from what
+# db/migrations/ builds: run `just generate-schema` and commit what it writes.
+name: schema
+
+on:
+  push:
+    branches: [main]
+    paths: [db/**, docs/**, .github/workflows/schema.yml]
+  pull_request:
+    branches: [main]
+    paths: [db/**, docs/**, .github/workflows/schema.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schema-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generated-files-match-migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout can't fetch.
+      - name: Check out
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
+            fetch --quiet --depth=1 origin "$GITHUB_SHA"
+          git checkout --quiet FETCH_HEAD
+
+      # compose.yaml reads .env; the example's throwaway values do for a scratch database.
+      - name: Write .env
+        run: cp .env.example .env
+
+      # The two steps of `just generate-schema`.
+      - name: Dump db/schema.sql from the migrations
+        run: docker compose run --rm --entrypoint sh dbmate /db/dump_schema.sh
+
+      # The script needs only the standard library, so the runner's Python does instead of uv.
+      - name: Draw the schema diagram
+        run: python3 docs/scripts/bedrock_schema_diagram.py
+
+      - name: Compare with the committed files
+        run: |
+          if ! git diff --exit-code -- db/schema.sql docs/geotech-database-schema.md docs/site/geotech-database-schema.html; then
+            echo "::error::db/schema.sql or the schema diagram is out of date with db/migrations/. Run \`just generate-schema\` and commit the result."
+            exit 1
+          fi
