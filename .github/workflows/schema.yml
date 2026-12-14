@@ -44,8 +44,4 @@ jobs:
         run: python3 docs/scripts/bedrock_schema_diagram.py
 
       - name: Compare with the committed files
-        run: |
-          if ! git diff --exit-code -- db/schema.sql docs/geotech-database-schema.md docs/site/geotech-database-schema.html; then
-            echo "::error::db/schema.sql or the schema diagram is out of date with db/migrations/. Run \`just generate-schema\` and commit the result."
-            exit 1
-          fi
+        run: git diff --exit-code -- db docs
