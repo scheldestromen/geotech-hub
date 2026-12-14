@@ -5,3 +5,6 @@ __pycache__/
 
 # marimo's saved notebook sessions, outputs included
 __marimo__/
+
+# Database dumps, downloaded to restore a backup
+*.dump

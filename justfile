@@ -56,6 +56,11 @@ generate-schema:
     {{docker}} compose run --rm --entrypoint sh dbmate /db/dump_schema.sh
     uv run docs/scripts/bedrock_schema_diagram.py
 
+# Dump the database and upload it to R2; --no-upload keeps the dump instead
+[group('postgis')]
+backup *args:
+    {{ if os_family() == "windows" { "wsl" } else { "" } }} sh ops/backup.sh {{args}}
+
 # ---------------------------------------------------------------------------
 # marimohub: the notebooks in notebooks/
 # ---------------------------------------------------------------------------

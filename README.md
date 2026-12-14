@@ -39,6 +39,8 @@ You need [Docker](https://docs.docker.com/engine/install/), [uv](https://docs.as
 
 An edit made in the hub stays in the hub. Copy it into `notebooks/` to keep it.
 
+`just backup` dumps the database with `pg_dump` and uploads the dump to the R2 folder that `BACKUP_REMOTE` in `.env` names, in a subfolder named after the machine; `ops/backup.sh` says how to restore one.
+
 ## Change the schema
 
 The migrations in `db/migrations/` are the schema, run in order by [dbmate](https://github.com/amacneil/dbmate). Each one is a SQL file with a `-- migrate:up` section that makes a change and a `-- migrate:down` section that undoes it. Rows that every database needs, such as the soil names in lookup tables, go into a migration too.
