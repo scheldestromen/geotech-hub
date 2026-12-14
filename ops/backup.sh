@@ -26,7 +26,7 @@
 #   docker compose exec -T postgis sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --clean --if-exists --single-transaction --exit-on-error' <geotech-<UTC time>.dump
 set -eu
 
-rclone_image=rclone/rclone:1.75.2
+rclone_image=rclone/rclone:1.76.0
 
 upload=true
 case "${1:-}" in
