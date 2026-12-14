@@ -41,6 +41,18 @@ An edit made in the hub stays in the hub. Copy it into `notebooks/` to keep it.
 
 `just backup` dumps the database with `pg_dump` and uploads the dump to the R2 folder that `BACKUP_REMOTE` in `.env` names, in a subfolder named after the machine; `ops/backup.sh` says how to restore one.
 
+## Update the software
+
+[Renovate](https://docs.renovatebot.com/) opens a pull request when there is a new version of marimohub, marimo, PostGIS, dbmate, rclone, the Docker CLI or a GitHub Action. `renovate.json` holds its settings.
+
+1. Read the release notes in the pull request, then merge it.
+2. `just update` pulls the commit and the new images, and restarts the stack on them.
+3. If it says that the notebook image changed, copy that line into your `.env` and run `just up`.
+4. After a PostGIS update, run `SELECT postgis_extensions_upgrade();` in the database. The new image doesn't upgrade an existing database by itself.
+5. Open a notebook and save it, to check that the hub still works.
+
+Upgrading to a new major version of Postgres is done by hand, because it cannot read the old version's data: dump the database, start the new version on an empty volume, and restore the dump.
+
 ## Change the schema
 
 The migrations in `db/migrations/` are the schema, run in order by [dbmate](https://github.com/amacneil/dbmate). Each one is a SQL file with a `-- migrate:up` section that makes a change and a `-- migrate:down` section that undoes it. Rows that every database needs, such as the soil names in lookup tables, go into a migration too.

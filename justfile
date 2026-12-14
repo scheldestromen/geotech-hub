@@ -18,6 +18,15 @@ default:
 up:
     {{docker}} compose up -d --build
 
+# Pull the latest commit and images, then restart on them
+[group('compose')]
+update: && up
+    git pull --ff-only
+    {{docker}} compose pull --ignore-buildable
+    {{docker}} compose build --pull
+    @new=$(grep '^MARIMOHUB_COMPUTE_IMAGE=' .env.example); \
+    grep -qxF "$new" .env || echo "The notebook image changed. Set this in .env, then run just up: $new"
+
 # Stop everything; the database and the hub's notebooks are kept
 [group('compose')]
 down:

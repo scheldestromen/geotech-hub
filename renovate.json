@@ -1,0 +1,53 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "description": "Opens a pull request for each new version, 5 days after its release. Fixes for known security holes in marimo skip the wait.",
+  "minimumReleaseAge": "5 days",
+  "osvVulnerabilityAlerts": true,
+  "customManagers": [
+    {
+      "description": "The marimo version inside the notebook image. PyPI has release dates and security advisories; the image registry, ghcr.io, has neither.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.env\\.example$/"],
+      "matchStrings": ["MARIMOHUB_COMPUTE_IMAGE=\\S+-marimo(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "marimo",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "The rclone image that uploads the backups.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^ops/backup\\.sh$/"],
+      "matchStrings": ["rclone_image=(?<depName>[^:\\s]+):(?<currentValue>\\S+)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "marimohub's versions and release dates come from its GitHub releases, because ghcr.io has no release dates.",
+      "matchPackageNames": ["ghcr.io/marimo-team/marimohub"],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "marimo-team/marimohub",
+      "extractVersion": "^v(?<version>.+)$",
+      "versioning": "semver"
+    },
+    {
+      "description": "The same for dbmate.",
+      "matchPackageNames": ["ghcr.io/amacneil/dbmate"],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "amacneil/dbmate",
+      "extractVersion": "^v(?<version>.+)$",
+      "versioning": "semver"
+    },
+    {
+      "description": "PostGIS tags are <Postgres major>-<PostGIS version>. A new Postgres major cannot read the old data directory, so that upgrade is done by hand.",
+      "matchPackageNames": ["postgis/postgis"],
+      "versioning": "regex:^(?<major>\\d+)-(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      "allowedVersions": "/^18-/"
+    },
+    {
+      "description": "These tags are rebuilt regularly, and each rebuild resets their release date, so a wait might never end.",
+      "matchPackageNames": ["postgis/postgis", "docker"],
+      "minimumReleaseAge": null
+    }
+  ]
+}
